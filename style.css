@@ -92,6 +92,14 @@ h2 {
   background: var(--bg);
 }
 
+/* App instalado: o iPhone desfoca a faixa logo abaixo da barra de status.
+   Um espaço extra no topo tira as abas dessa faixa. */
+@media (display-mode: standalone) {
+  .topbar {
+    padding-top: calc(env(safe-area-inset-top) + 1.5rem);
+  }
+}
+
 .tabs {
   display: flex;
   background: var(--border);
