@@ -36,7 +36,7 @@ PWA para descobrir, no mercado, qual pacote de papel higiênico oferece o melhor
 ### 3. Ajustes
 - Marcas: incluir, remover e ativar/desativar. Começa com **Personal** e **Neve**.
 - Fator da folha tripla.
-- URL do Apps Script e token, guardados só no celular.
+- Link para a planilha db-tp-calculator e status da sincronização.
 - Botões "Sincronizar agora" e "Restaurar da planilha".
 
 ## Indicador de oferta
@@ -67,8 +67,10 @@ A aba `registros` guarda **todos os preços anotados**, não só o do produto co
 - **Formato das requisições:** POST com `Content-Type: text/plain`. Isso evita a verificação prévia de CORS (preflight) que o Apps Script não aceita.
 - **Fila offline:** registros novos entram numa fila local e são enviados quando há conexão.
 - **IDs gerados no cliente:** permitem reenviar sem duplicar registros.
-- **Restauração:** baixa tudo da planilha, para quando o iOS apagar os dados locais.
-- **Segredos:** a URL do script e o token **nunca entram no repositório**, que é público.
+- **Planilha fixa:** sempre a db-tp-calculator. A URL do script fica no código, sem token e sem configuração no celular.
+- **Primeira sincronização:** aparelho vazio baixa tudo da planilha; aparelho com dados envia tudo e baixa a união.
+- **Restauração:** automática na primeira sincronização; o botão "Restaurar da planilha" continua disponível.
+- **Exposição aceita:** a URL é pública. O script só acessa a db-tp-calculator, e o histórico de versões do Sheets desfaz estragos.
 
 ## Visual
 
@@ -116,3 +118,4 @@ PLANO.md
 2. A média que define "oferta" usa os **últimos 6 meses**.
 3. Só **média geral** (sem média por produto).
 4. Usuário do GitHub: **npgabriel27**.
+5. Sincronização com planilha fixa (db-tp-calculator) e URL do script pública no código, sem token; o repositório continua público.

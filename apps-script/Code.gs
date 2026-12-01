@@ -1,14 +1,17 @@
 /**
- * tp-calculator: ponte entre o app e a planilha.
+ * tp-calculator: ponte entre o app e a planilha db-tp-calculator.
  *
- * O token NÃO fica neste arquivo. Defina-o em
- * Configurações do projeto → Propriedades do script → TOKEN.
+ * A URL desta implantação fica fixa no app (sync.js), que é público.
+ * Por isso o script só mexe na planilha abaixo e em mais nada.
  *
  * Requisições (POST, corpo JSON enviado como text/plain):
- *   { token, action: 'ping' }
- *   { token, action: 'push', ops: [{ aba, op: 'upsert' | 'delete', item }] }
- *   { token, action: 'pull' }  →  { ok, marcas, produtos, registros }
+ *   { action: 'ping' }
+ *   { action: 'push', ops: [{ aba, op: 'upsert' | 'delete', item }] }
+ *   { action: 'pull' }  →  { ok, marcas, produtos, registros }
  */
+
+// db-tp-calculator no Drive
+const PLANILHA_ID = '1YbLfYzwG__f1ZC3-pOvH0C9A2qzf9di8ORy-pdU0AYk';
 
 const ABAS = {
   marcas: ['id', 'nome', 'ativa'],
@@ -30,9 +33,6 @@ function doPost(e) {
   } catch (err) {
     return saida({ ok: false, error: 'JSON inválido' });
   }
-
-  const token = PropertiesService.getScriptProperties().getProperty('TOKEN');
-  if (!token || body.token !== token) return saida({ ok: false, error: 'Token inválido' });
 
   const lock = LockService.getScriptLock();
   lock.waitLock(30000);
@@ -67,7 +67,7 @@ function saida(obj) {
 function folha(nome) {
   const cols = ABAS[nome];
   if (!cols) throw new Error('Aba desconhecida: ' + nome);
-  const ss = SpreadsheetApp.getActiveSpreadsheet();
+  const ss = SpreadsheetApp.openById(PLANILHA_ID);
   const sh = ss.getSheetByName(nome) || ss.insertSheet(nome);
   if (sh.getLastRow() === 0) {
     sh.getRange(1, 1, 1, cols.length).setValues([cols]).setFontWeight('bold');

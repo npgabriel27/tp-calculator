@@ -224,11 +224,12 @@ function renderHistorico() {
 // ---------- render: ajustes ----------
 
 function statusSync() {
-  if (!Sync.configurado()) return 'Sincronização desligada: preencha a URL e o token.';
+  if (!Sync.configurado()) return 'Sincronização ainda não configurada no app.';
   const partes = [];
   if (Sync.sincronizando()) partes.push('Sincronizando…');
   const n = state.fila.length;
-  partes.push(n ? `${n} ${n === 1 ? 'alteração pendente' : 'alterações pendentes'}` : 'Tudo enviado');
+  if (Sync.primeiraPendente()) partes.push('Aguardando a primeira sincronização');
+  else partes.push(n ? `${n} ${n === 1 ? 'alteração pendente' : 'alterações pendentes'}` : 'Tudo enviado');
   if (state.ultimaSync) partes.push(`última sincronização ${dataHora(state.ultimaSync)}`);
   if (Sync.ultimoErro) partes.push(`erro: ${Sync.ultimoErro}`);
   return partes.join(' · ');
@@ -279,15 +280,7 @@ function renderAjustes() {
     </label>
 
     <h2>Google Sheets</h2>
-    <label class="campo-form">
-      <span>URL do Apps Script</span>
-      <input id="script-url" type="url" placeholder="https://script.google.com/macros/s/…/exec" value="${esc(state.settings.scriptUrl)}" autocomplete="off" autocapitalize="off" spellcheck="false">
-    </label>
-    <label class="campo-form">
-      <span>Token</span>
-      <input id="token" type="password" value="${esc(state.settings.token)}" autocomplete="off" autocapitalize="off" spellcheck="false">
-    </label>
-    <p class="muted pequeno">Ficam guardados só neste aparelho.</p>
+    <p class="pequeno">Planilha: <a class="link" href="${Sync.PLANILHA_URL}" target="_blank" rel="noopener">db-tp-calculator</a></p>
     <div class="botoes">
       <button type="button" class="btn btn-primary" data-action="sync">Sincronizar agora</button>
       <button type="button" class="btn" data-action="restaurar">Restaurar da planilha</button>
@@ -440,8 +433,6 @@ document.addEventListener('change', (e) => {
       renderAjustes();
     }
   }
-  if (t.id === 'script-url') S.salvarAjustes({ scriptUrl: t.value.trim() });
-  if (t.id === 'token') S.salvarAjustes({ token: t.value.trim() });
 });
 
 document.addEventListener('submit', (e) => {
@@ -473,7 +464,9 @@ function aoVoltar() {
     limparEntrada();
     render();
   }
-  if (Sync.configurado() && state.fila.length && navigator.onLine) Sync.sincronizar().catch(() => {});
+  // Primeira sincronização: se o aparelho estiver vazio, já traz tudo da planilha.
+  const pendente = state.fila.length || Sync.primeiraPendente();
+  if (Sync.configurado() && pendente && navigator.onLine) Sync.sincronizar().catch(() => {});
 }
 
 document.addEventListener('visibilitychange', () => {

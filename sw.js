@@ -2,7 +2,7 @@
 // Estratégia stale-while-revalidate: responde do cache na hora e atualiza em segundo plano.
 // Ao publicar mudanças grandes, aumente VERSAO para descartar o cache antigo.
 
-const VERSAO = 'tpc-v2';
+const VERSAO = 'tpc-v3';
 const ARQUIVOS = [
   './',
   './index.html',

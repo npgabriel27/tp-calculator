@@ -17,7 +17,7 @@ export function uid() {
 
 function padrao() {
   return {
-    settings: { fatorTripla: FATOR_PADRAO, scriptUrl: '', token: '' },
+    settings: { fatorTripla: FATOR_PADRAO },
     marcas: [
       { id: 'personal', nome: 'Personal', ativa: true },
       { id: 'neve', nome: 'Neve', ativa: true },
@@ -31,6 +31,7 @@ function padrao() {
     fila: [],           // operações pendentes para a planilha
     seq: 0,
     ultimaSync: null,
+    planilha: null,     // ID da planilha com que já fez a primeira sincronização
   };
 }
 
@@ -40,7 +41,11 @@ function carregar() {
     const raw = localStorage.getItem(KEY);
     if (raw) {
       const s = JSON.parse(raw);
-      return { ...base, ...s, settings: { ...base.settings, ...s.settings } };
+      const settings = { ...base.settings, ...s.settings };
+      // URL e token do Apps Script não são mais usados: a planilha é fixa.
+      delete settings.scriptUrl;
+      delete settings.token;
+      return { ...base, ...s, settings };
     }
   } catch { /* dados corrompidos: começa do zero */ }
   return base;
@@ -217,6 +222,19 @@ export function salvarAjustes(campos) {
 export function marcarSync() {
   state.ultimaSync = new Date().toISOString();
   commit({ silencioso: true });
+}
+
+export function marcarPlanilha(id) {
+  state.planilha = id;
+  commit({ silencioso: true });
+}
+
+// Põe na fila tudo o que está no aparelho (primeira sincronização com a planilha).
+export function enfileirarTudo() {
+  state.marcas.forEach((m) => enfileirar('marcas', 'upsert', m));
+  state.produtos.forEach((p) => enfileirar('produtos', 'upsert', p));
+  state.registros.forEach((r) => enfileirar('registros', 'upsert', r));
+  save();
 }
 
 export function confirmarEnvio(seqs) {
